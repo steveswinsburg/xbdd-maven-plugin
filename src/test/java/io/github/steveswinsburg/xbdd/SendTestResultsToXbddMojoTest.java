@@ -2,6 +2,7 @@ package io.github.steveswinsburg.xbdd;
 
 import java.io.File;
 
+import org.apache.http.client.config.RequestConfig;
 import org.apache.maven.plugin.testing.AbstractMojoTestCase;
 import org.mockito.Mockito;
 
@@ -29,6 +30,13 @@ public class SendTestResultsToXbddMojoTest extends AbstractMojoTestCase {
 	@Override
 	protected void setUp() throws Exception {
 		super.setUp();
+	}
+
+	public void test_should_use_sixty_second_upload_timeouts() {
+		final RequestConfig config = SendTestResultsToXbddMojo.UPLOAD_REQUEST_CONFIG;
+		assertEquals(60_000, config.getConnectTimeout());
+		assertEquals(60_000, config.getConnectionRequestTimeout());
+		assertEquals(60_000, config.getSocketTimeout());
 	}
 
 	public void test_should_loadPom() {

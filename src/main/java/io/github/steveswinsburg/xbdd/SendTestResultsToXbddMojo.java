@@ -48,6 +48,13 @@ import lombok.Getter;
 @Mojo(name = "upload", defaultPhase = LifecyclePhase.POST_INTEGRATION_TEST)
 public class SendTestResultsToXbddMojo extends AbstractMojo {
 
+	private static final int UPLOAD_TIMEOUT_MILLIS = 60_000;
+	static final RequestConfig UPLOAD_REQUEST_CONFIG = RequestConfig.custom()
+			.setConnectTimeout(UPLOAD_TIMEOUT_MILLIS)
+			.setConnectionRequestTimeout(UPLOAD_TIMEOUT_MILLIS)
+			.setSocketTimeout(UPLOAD_TIMEOUT_MILLIS)
+			.build();
+
 	private static final String XBDD_HOST = "host";
 	private static final String XBDD_USERNAME = "username";
 	private static final String XBDD_PASSWORD = "password";
@@ -213,18 +220,11 @@ public class SendTestResultsToXbddMojo extends AbstractMojo {
 				.loadTrustMaterial(null, (x509CertChain, authType) -> true)
 				.build();
 
-		// set a timeout
-		final int timeout = 30; // seconds
-		final RequestConfig timeoutConfig = RequestConfig.custom()
-				.setConnectTimeout(timeout * 1000)
-				.setConnectionRequestTimeout(timeout * 1000)
-				.setSocketTimeout(timeout * 1000).build();
-
 		final CloseableHttpClient httpClient = HttpClientBuilder
 				.create()
 				.setSSLContext(sslContext)
 				.setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)
-				.setDefaultRequestConfig(timeoutConfig)
+				.setDefaultRequestConfig(UPLOAD_REQUEST_CONFIG)
 				.build();
 
 		final HttpPut request = new HttpPut(url);
